@@ -606,7 +606,8 @@
         .cookie-banner {
             position: fixed;
             bottom: 20px;
-            right: 20px;
+            left: 20px;
+            right: auto;
             background: #333;
             border-radius: 10px;
             padding: 18px 22px;
@@ -717,6 +718,11 @@
             100% { left: 200%; }
         }
 
+        /* Кнопка «наверх» закреплена справа у края экрана */
+        .scroll-top {
+            position: fixed;
+        }
+
         /* ============ ЭФФЕКТ АККОРДЕОНА СПРАВА НАЛЕВО ПРИ СКРОЛЛЕ ============ */
         .accordion-effect {
             opacity: 0;
@@ -760,7 +766,7 @@
             .cards, .question { padding: 30px 0; }
 
             .cookie-banner {
-                right: 15px;
+                right: 90px;
                 left: 15px;
                 bottom: 20px;
                 max-width: calc(100% - 30px);
@@ -793,7 +799,7 @@
             body { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
             .scroll-top { bottom: calc(90px + env(safe-area-inset-bottom)); }
             .cookie-banner {
-                right: 10px;
+                right: 90px;
                 left: 10px;
                 bottom: calc(90px + env(safe-area-inset-bottom));
                 max-width: none;
@@ -808,7 +814,7 @@
 
             .cookie-banner {
                 left: 10px;
-                right: 10px;
+                right: 75px;
                 bottom: calc(85px + env(safe-area-inset-bottom));
                 max-width: none;
                 width: auto;
@@ -1103,13 +1109,13 @@
 
         // Cookie
         try {
-            if (localStorage.getItem('cookieAccepted')) {
+            if (localStorage.getItem('cookieAccepted2')) {
                 document.getElementById('cookieBanner').classList.add('hidden');
             }
         } catch (e) { /* ignore */ }
         function closeCookie() {
             document.getElementById('cookieBanner').classList.add('hidden');
-            try { localStorage.setItem('cookieAccepted', 'true'); } catch (e) {}
+            try { localStorage.setItem('cookieAccepted2', 'true'); } catch (e) {}
         }
 
         // Consent checkbox → enable/disable submit button

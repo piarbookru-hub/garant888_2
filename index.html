@@ -940,7 +940,8 @@
         .cookie-banner {
             position: fixed;
             bottom: 20px;
-            right: 20px;
+            left: 20px;
+            right: auto;
             background: #333;
             border-radius: 10px;
             padding: 18px 22px;
@@ -1054,6 +1055,11 @@
             100% { left: 200%; }
         }
 
+        /* Кнопка «наверх» закреплена справа у края экрана */
+        .scroll-top {
+            position: fixed;
+        }
+
         /* ============ ЭФФЕКТ АККОРДЕОНА СПРАВА НАЛЕВО ПРИ СКРОЛЛЕ ============ */
         .accordion-effect {
             opacity: 0;
@@ -1098,7 +1104,7 @@
             .mobile-panel { display: flex; }
             .scroll-top { bottom: 100px; }
             .cookie-banner {
-                right: 15px; left: 15px;
+                right: 90px; left: 15px;
                 bottom: calc(90px + env(safe-area-inset-bottom));
                 max-width: calc(100% - 30px);
                 width: auto;
@@ -1137,7 +1143,7 @@
             .popup-container { padding: 20px; }
             .popup-title { margin-bottom: 15px; }
             .cookie-banner {
-                right: 10px; left: 10px;
+                right: 90px; left: 10px;
                 bottom: calc(85px + env(safe-area-inset-bottom));
                 max-width: none;
                 width: auto;
@@ -1154,7 +1160,7 @@
             .hero-cta { padding: 12px 20px; }
 
             .cookie-banner {
-                left: 10px; right: 10px;
+                left: 10px; right: 75px;
                 bottom: calc(80px + env(safe-area-inset-bottom));
                 max-width: none; width: auto;
                 padding: 15px 18px;
@@ -1625,13 +1631,13 @@
 
         // Cookie
         try {
-            if (localStorage.getItem('cookieAccepted')) {
+            if (localStorage.getItem('cookieAccepted2')) {
                 document.getElementById('cookieBanner').classList.add('hidden');
             }
         } catch (e) { /* Safari private mode */ }
         function closeCookie() {
             document.getElementById('cookieBanner').classList.add('hidden');
-            try { localStorage.setItem('cookieAccepted', 'true'); } catch (e) {}
+            try { localStorage.setItem('cookieAccepted2', 'true'); } catch (e) {}
         }
 
         // Consent checkboxes → enable/disable submit buttons
