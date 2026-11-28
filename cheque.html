@@ -1010,7 +1010,7 @@
             const elements = document.querySelectorAll('h1, h2, h3, p, .card, .hero-checks li, .question-list li');
             
             elements.forEach(el => {
-                if (el.closest('.popup') || el.closest('.cookie-banner') || el.closest('.mobile-panel')) return;
+                if (el.closest('.hero') || el.closest('.popup') || el.closest('.cookie-banner') || el.closest('.mobile-panel')) return;
                 el.classList.add('accordion-effect');
             });
 

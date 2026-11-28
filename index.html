@@ -1473,7 +1473,7 @@
             
             elements.forEach(el => {
                 // Исключаем элементы внутри попапа, cookie и квиза, чтобы не ломать их логику
-                if (el.closest('.popup') || el.closest('.cookie-banner') || el.closest('.mobile-panel') || el.closest('.quiz-step')) return;
+                if (el.closest('.hero') || el.closest('.popup') || el.closest('.cookie-banner') || el.closest('.mobile-panel') || el.closest('.quiz-step')) return;
                 el.classList.add('accordion-effect');
             });
 
