@@ -147,12 +147,12 @@ async function fetchLiveDeployId() {
 
 async function verifyDeploy(expectedId, singleCheck) {
     const gen = ++deployPollGen;
-    if (!expectedId) { setDeployBadge('unknown', '<i class="fas fa-info-circle"></i> Нет метки'); return; }
+    if (!expectedId) { setDeployBadge('unknown', 'ℹ Нет метки'); return; }
     try {
         const live = await fetchLiveDeployId();
         if (gen !== deployPollGen) return;
-        if (live === expectedId) { setDeployBadge('live', '<i class="fas fa-check-circle"></i> Сайт обновлён'); return; }
-        setDeployBadge('pending', '<i class="fas fa-spinner fa-spin"></i> Деплой...');
+        if (live === expectedId) { setDeployBadge('live', '<span class="spin">✓</span> Сайт обновлён'); return; }
+        setDeployBadge('pending', '<span class="spin">⟳</span> Деплой...');
         if (singleCheck) return;
         for (let i = 0; i < 30; i++) {
             await new Promise(r => setTimeout(r, 4000));
@@ -161,15 +161,15 @@ async function verifyDeploy(expectedId, singleCheck) {
             try { live2 = await fetchLiveDeployId(); } catch {}
             if (gen !== deployPollGen) return;
             if (live2 === expectedId) {
-                setDeployBadge('live', '<i class="fas fa-check-circle"></i> Сайт обновлён');
+                setDeployBadge('live', '<span class="spin">✓</span> Сайт обновлён');
                 showStatus('✓ Хостинг задеплоил изменения — сайт обновлён!', 'success');
                 return;
             }
         }
-        setDeployBadge('unknown', '<i class="fas fa-question-circle"></i> Долгий деплой (клик — проверить)');
+        setDeployBadge('unknown', '? Долгий деплой (клик — проверить)');
     } catch (e) {
         if (gen !== deployPollGen) return;
-        setDeployBadge('unknown', '<i class="fas fa-question-circle"></i> Не проверить');
+        setDeployBadge('unknown', '? Не проверить');
     }
 }
 
@@ -251,10 +251,10 @@ function interpretError(status, body = '') {
 
 function showErrorDetails(title, status, body, fix) {
     $('errorDetails').innerHTML = `<div class="error-details">
-        <div class="err-title"><i class="fas fa-exclamation-triangle" style="color: #ff4444;"></i> ${esc(title)}</div>
+        <div class="err-title"><span style="color: #ff4444;">⚠</span> ${esc(title)}</div>
         <div class="err-status">Код: ${esc(status)}</div>
         <div style="color: #888; font-size: 12px; margin-bottom: 8px;">${esc(body)}</div>
-        <div class="err-fix"><i class="fas fa-check-circle"></i> ${esc(fix)}</div>
+        <div class="err-fix">✓ ${esc(fix)}</div>
     </div>`;
 }
 
@@ -269,10 +269,10 @@ async function checkToken() {
         try { await gh(`${API}/contents/index.html?ref=${encodeURIComponent(CMS_CONFIG.branch)}`); } catch { hasIndex = false; }
         const canPush = repo.permissions ? !!repo.permissions.push : null;
         box.innerHTML = `
-            <div class="token-info"><span class="label"><i class="fas fa-check-circle" style="color: #00cc66;"></i> Пользователь:</span> ${esc(user.login)}</div>
-            <div class="token-info" style="margin-top: 8px;"><span class="label"><i class="fas fa-check-circle" style="color: #00cc66;"></i> Репозиторий:</span> ${esc(repo.full_name)} (${repo.private ? 'приватный' : 'публичный'})</div>
-            <div class="token-info" style="margin-top: 8px;"><span class="label"><i class="fas fa-${canPush === false ? 'times-circle' : 'check-circle'}" style="color: ${canPush === false ? '#ff4444' : '#00cc66'};"></i> Запись в репозиторий:</span> ${canPush === null ? 'нет данных' : canPush ? 'есть' : 'НЕТ — сохранение не удастся'}</div>
-            <div class="token-info" style="margin-top: 8px;"><span class="label"><i class="fas fa-${hasIndex ? 'check-circle' : 'exclamation-circle'}" style="color: ${hasIndex ? '#00cc66' : '#ff9900'};"></i> index.html в ветке ${esc(CMS_CONFIG.branch)}:</span> ${hasIndex ? 'найден' : 'НЕ НАЙДЕН'}</div>
+            <div class="token-info"><span class="label"><span style="color: #00cc66;">✓</span> Пользователь:</span> ${esc(user.login)}</div>
+            <div class="token-info" style="margin-top: 8px;"><span class="label"><span style="color: #00cc66;">✓</span> Репозиторий:</span> ${esc(repo.full_name)} (${repo.private ? 'приватный' : 'публичный'})</div>
+            <div class="token-info" style="margin-top: 8px;"><span class="label"><span style="color: ${canPush === false ? '#ff4444' : '#00cc66'};">${canPush === false ? '✕' : '✓'}</span> Запись в репозиторий:</span> ${canPush === null ? 'нет данных' : canPush ? 'есть' : 'НЕТ — сохранение не удастся'}</div>
+            <div class="token-info" style="margin-top: 8px;"><span class="label"><span style="color: ${hasIndex ? '#00cc66' : '#ff9900'};">${hasIndex ? '✓' : '!'}</span> index.html в ветке ${esc(CMS_CONFIG.branch)}:</span> ${hasIndex ? 'найден' : 'НЕ НАЙДЕН'}</div>
         `;
         if (canPush === false) showErrorDetails('Нет прав записи', 'WARNING', '', 'Выдайте токену право Contents: Read and write на этот репозиторий.');
         else if (!hasIndex) showErrorDetails('Файл index.html не найден', '404', `Ветка "${CMS_CONFIG.branch}" или файл не существует`, 'Создайте index.html в корне репозитория или проверьте ветку в config.js.');
@@ -281,7 +281,7 @@ async function checkToken() {
         return ok;
     } catch (e) {
         const i = interpretError(e.status, e.body);
-        box.innerHTML = `<div class="token-info"><span class="label"><i class="fas fa-times-circle" style="color: #ff4444;"></i> Ошибка:</span> ${esc(e.message)}</div>`;
+        box.innerHTML = `<div class="token-info"><span class="label"><span style="color: #ff4444;">✕</span> Ошибка:</span> ${esc(e.message)}</div>`;
         showErrorDetails(i.title, e.status || 'сеть', e.body || e.message, i.fix);
         showStatus('✗ ' + i.title, 'error');
         return false;
@@ -363,7 +363,7 @@ function showSetup() {
     $('iframeWrapper').style.display = 'none';
     $('hintBanner').style.display = 'none';
     $('prepareBtn').disabled = false;
-    $('prepareBtn').innerHTML = '<i class="fas fa-download"></i> Подготовить страницу';
+    $('prepareBtn').innerHTML = '↓ Подготовить страницу';
     $('setupTitle').textContent = 'Подготовка ' + currentFile;
 }
 
@@ -495,7 +495,7 @@ function normalizePagePath(href) {
 
 async function prepareCurrentFile(logContainer = null) {
     const btn = $('prepareBtn');
-    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Подготовка...'; }
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin">⟳</span> Подготовка...'; }
     const fileBeingPrepared = currentFile;
     $('errorDetails').innerHTML = '';
     const li = (msg, type = '') => {
@@ -541,7 +541,7 @@ async function prepareCurrentFile(logContainer = null) {
         showStatus(`✗ ${i.title}`, 'error');
         return false;
     } finally {
-        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-download"></i> Подготовить страницу'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = '↓ Подготовить страницу'; }
     }
 }
 
@@ -977,7 +977,7 @@ async function cleanMarks() {
     if (!confirm('Удалить ВСЕ метки редактирования (data-edit, data-img, data-img-id) из ' + currentFile + '?\n\nПравки текстов и ручные ссылки СОХРАНЯТСЯ.\nПосле очистки нужно снова нажать «Подготовить страницу».\n\nПродолжить?')) return;
     const btn = $('cleanBtn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Очищаю...';
+    btn.innerHTML = '<span class="spin">⟳</span> Очищаю...';
     try {
         showStatus('Загружаю ' + currentFile + '...', 'info');
         const f = await getFile(currentFile);
@@ -999,7 +999,7 @@ async function cleanMarks() {
         showStatus(`✗ Ошибка: ${i.title}`, 'error');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-broom"></i> Очистить метки';
+        btn.innerHTML = '🧹 Очистить метки';
     }
 }
 
@@ -1018,12 +1018,12 @@ function openText(key, value) {
     $('editPanelContent').innerHTML = `
         <textarea id="editTextArea" aria-label="Текст"></textarea>
         <div class="link-section">
-            <label class="field-label" for="editLink"><i class="fas fa-link" style="color:#F40009;"></i> Ссылка при клике на текст (необязательно)</label>
+            <label class="field-label" for="editLink"><span style="color:#F40009;">🔗</span> Ссылка при клике на текст (необязательно)</label>
             <input type="url" id="editLink" placeholder="https://..." autocomplete="off">
             <div class="link-hint">Оставьте поле пустым, чтобы убрать ссылку с текста.</div>
         </div>
         <div class="link-option">
-            <span class="field-label"><i class="fas fa-palette" style="color:#CD853F;"></i> Цвет ссылки</span>
+            <span class="field-label"><span style="color:#CD853F;">🎨</span> Цвет ссылки</span>
             <div class="option-group">
                 <label class="radio-label"><input type="radio" name="linkColor" value="inherit"><span class="color-preview inherit">Текущий</span></label>
                 <label class="radio-label"><input type="radio" name="linkColor" value="brown"><span class="color-preview brown">Коричневый</span></label>
@@ -1031,7 +1031,7 @@ function openText(key, value) {
             </div>
         </div>
         <div class="link-option">
-            <span class="field-label"><i class="fas fa-external-link-alt" style="color:#c9a961;"></i> Открывать ссылку</span>
+            <span class="field-label"><span style="color:#c9a961;">↗</span> Открывать ссылку</span>
             <div class="option-group">
                 <label class="radio-label"><input type="radio" name="linkTarget" value="_blank"><span class="target-label">В новой вкладке</span></label>
                 <label class="radio-label"><input type="radio" name="linkTarget" value="_self"><span class="target-label">В том же окне</span></label>
@@ -1066,18 +1066,18 @@ function openImage(path, src, imgId) {
             <img id="curImg" alt="" style="max-width: 100%; max-height: 180px; border-radius: 8px;">
         </div>
         <label class="file-upload">
-            <i class="fas fa-cloud-upload-alt"></i>
+            ↑
             <div class="upload-text"><strong>Выберите новое изображение</strong><br><small>Поддерживаются: JPG, PNG, WebP, GIF, SVG. Максимум 2 МБ. Файл заменит <code style="background:#2a2a2a;padding:1px 5px;border-radius:3px;">${esc(path)}</code>.</small></div>
             <input type="file" id="imageFileInput" accept="image/*">
         </label>
         <div id="imagePreview" style="margin-top: 12px;"></div>
         <div class="link-section">
-            <label class="field-label" for="imgLink"><i class="fas fa-link" style="color:#F40009;"></i> Ссылка при клике на фото (необязательно)</label>
+            <label class="field-label" for="imgLink"><span style="color:#F40009;">🔗</span> Ссылка при клике на фото (необязательно)</label>
             <input type="url" id="imgLink" placeholder="https://..." autocomplete="off">
             <div class="link-hint">Куда переходить при клике по картинке. Оставьте пустым, чтобы убрать ссылку.</div>
         </div>
         <div class="link-option">
-            <span class="field-label"><i class="fas fa-external-link-alt" style="color:#c9a961;"></i> Открывать ссылку</span>
+            <span class="field-label"><span style="color:#c9a961;">↗</span> Открывать ссылку</span>
             <div class="option-group">
                 <label class="radio-label"><input type="radio" name="imgLinkTarget" value="_blank"><span class="target-label">В новой вкладке</span></label>
                 <label class="radio-label"><input type="radio" name="imgLinkTarget" value="_self"><span class="target-label">В том же окне</span></label>
@@ -1120,7 +1120,7 @@ function openImage(path, src, imgId) {
         const rd = new FileReader();
         rd.onload = ev => {
             pendingImg = ev.target.result;
-            $('imagePreview').innerHTML = `<div style="color: #00cc66; font-size: 13px;"><i class="fas fa-check-circle"></i> Файл: <strong>${esc(file.name)}</strong> (${(file.size / 1024).toFixed(0)} КБ) — готов к загрузке</div>`;
+            $('imagePreview').innerHTML = `<div style="color: #00cc66; font-size: 13px;">✓ Файл: <strong>${esc(file.name)}</strong> (${(file.size / 1024).toFixed(0)} КБ) — готов к загрузке</div>`;
         };
         rd.readAsDataURL(file);
     });
@@ -1203,7 +1203,7 @@ async function saveAll() {
     if (!keys.length) return showStatus('Нет изменений для сохранения', 'info');
     const btn = $('saveBtn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
+    btn.innerHTML = '<span class="spin">⟳</span> Сохранение...';
     const done = [], failed = [];
     try {
         const texts = keys.filter(k => pending[k].type === 'text');
@@ -1256,7 +1256,7 @@ async function saveAll() {
             showStatus(`Сохранено: ${successCount}. Не сохранено: ${failed.length} (см. консоль).`, 'error');
         } else {
             showStatus('Сохранено! Ждём деплой хостинга...', 'success');
-            setDeployBadge('pending', '<i class="fas fa-spinner fa-spin"></i> Деплой...');
+            setDeployBadge('pending', '<span class="spin">⟳</span> Деплой...');
             setTimeout(() => { loadSite(true); verifyDeploy(repoDeployId, false); }, 500);
         }
     } catch (e) {
@@ -1265,7 +1265,7 @@ async function saveAll() {
         showStatus(`✗ ${i.title}. ${i.fix}`, 'error');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Сохранить в GitHub';
+        btn.innerHTML = '↑ Сохранить в GitHub';
     }
 }
 
