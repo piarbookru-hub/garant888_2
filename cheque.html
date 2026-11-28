@@ -699,7 +699,7 @@
                 transparent
             );
             transform: skewX(-25deg);
-            animation: run-shadow 2s infinite ease-in-out;
+            animation: run-shadow 4s infinite ease-in-out;
             pointer-events: none;
             z-index: 2;
         }
@@ -713,6 +713,7 @@
 
         @keyframes run-shadow {
             0% { left: -100%; }
+            50% { left: 200%; }
             100% { left: 200%; }
         }
 
