@@ -881,7 +881,11 @@ function cleanHtmlMarks(html) {
     doc.querySelectorAll('[data-edit]').forEach(el => {
         const parent = el.parentNode;
         if (!parent) return;
-        const pure = el.tagName === 'SPAN' && el.attributes.length === 1;
+        // Служебная обёртка = span только с data-edit и, возможно, со стилем-защитой цвета.
+        const guardStyle = (el.getAttribute('style') || '').replace(/\s+/g, '').replace(/;+$/, '').toLowerCase();
+        const onlyServiceAttrs = Array.from(el.attributes).every(a =>
+            a.name === 'data-edit' || (a.name === 'style' && guardStyle === 'color:inherit'));
+        const pure = el.tagName === 'SPAN' && onlyServiceAttrs;
         if (pure) {
             while (el.firstChild) parent.insertBefore(el.firstChild, el);
             parent.removeChild(el);
@@ -930,6 +934,10 @@ function processHtml(html) {
     nodesToProcess.forEach(textNode => {
         const span = doc.createElement('span');
         span.setAttribute('data-edit', `auto_${++textCounter}`);
+        // Служебная обёртка не должна красить текст: правила сайта вида
+        // ".hero-title span { color: ... }" начинают попадать и на неё.
+        // color: inherit делает обёртку прозрачной для цвета — как обычный текстовый узел.
+        span.setAttribute('style', 'color: inherit');
         span.textContent = textNode.textContent;
         textNode.parentElement.replaceChild(span, textNode);
         textCount++;
